@@ -2,7 +2,7 @@
 // rangée comme le graphe de GitHub (une colonne par semaine, une rangée par jour).
 // La flamme s'allume les jours de contributions, plus haute les jours chargés ; les autres
 // jours, une braise à peine visible. Aucune légende : le titre au-dessus suffit.
-// Redessinée toutes les 4 heures par .github/workflows/cerei.yml, publiée sur la branche `cerei`.
+// Redessinée chaque heure par .github/workflows/cerei.yml, publiée sur la branche `cerei`.
 //
 // Usage : node tools/candles.mjs <dossier> [--demo]
 // Jeton : GITHUB_TOKEN (dans l'action), sinon celui de `gh auth token`.

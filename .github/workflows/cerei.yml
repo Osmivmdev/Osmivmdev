@@ -1,9 +1,9 @@
 name: Cerei
 
-# Les cierges : un par jour, allumés selon les contributions GitHub. Redessinés toutes les 4 heures.
+# Les cierges : un par jour, allumés selon les contributions GitHub. Redessinés chaque heure.
 on:
   schedule:
-    - cron: "17 */4 * * *"
+    - cron: "47 * * * *"
   workflow_dispatch:
   push:
     branches: [main]
