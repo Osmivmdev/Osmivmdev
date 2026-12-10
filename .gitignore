@@ -1,0 +1,4 @@
+# Aperçu local et ciel du moment (le vrai ciel vit sur la branche `sky`)
+dist/
+preview.html
+node_modules/

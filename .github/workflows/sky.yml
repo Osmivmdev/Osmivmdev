@@ -1,0 +1,51 @@
+name: Caelum
+
+# La place Saint-Pierre, redessinée chaque heure (heure de Rome, soleil, lune, météo du Vatican).
+on:
+  schedule:
+    - cron: "2 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - tools/sky.mjs
+      - tools/lib.mjs
+      - .github/workflows/sky.yml
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: sky
+  cancel-in-progress: true
+
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - run: node tools/sky.mjs dist
+
+      # Une branche à part, remplacée en entier à chaque dessin.
+      - uses: crazy-max/ghaction-github-pages@v5
+        with:
+          target_branch: sky
+          build_dir: dist
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # GitHub coupe les tâches planifiées d'un dépôt public resté 60 jours sans activité :
+      # on les réactive à chaque passage, sans faux commit.
+      - name: Keepalive
+        run: |
+          gh api -X PUT "repos/${{ github.repository }}/actions/workflows/sky.yml/enable"
+          gh api -X PUT "repos/${{ github.repository }}/actions/workflows/cerei.yml/enable"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

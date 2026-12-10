@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="la">
+<head>
+<meta charset="utf-8">
+<title>Osmivm · aperçu du profil</title>
+<link id="css" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/github-markdown-css@5/github-markdown-dark.css">
+<style>
+  html, body { margin: 0; }
+  body { background: #0d1117; transition: background .2s; }
+  body.light { background: #ffffff; }
+  .bar { position: sticky; top: 0; z-index: 2; display: flex; gap: 8px; justify-content: center; padding: 10px; background: rgba(13, 17, 23, .85); backdrop-filter: blur(6px); font: 13px system-ui, sans-serif; }
+  .bar button { cursor: pointer; border: 1px solid #5c4818; background: #14110b; color: #d4af37; padding: 6px 12px; border-radius: 999px; }
+  .bar button.on { background: #d4af37; color: #0a0907; }
+  .markdown-body { box-sizing: border-box; width: 830px; margin: 24px auto 60px; background: transparent !important; }
+  .markdown-body img { max-width: 100%; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <button data-lang="la" class="on">Latine</button><button data-lang="en">English</button>
+  <span style="width:16px"></span>
+  <button data-theme="dark" class="on">Sombre</button><button data-theme="light">Clair</button>
+</div>
+<article class="markdown-body" id="la">
+%LA%
+</article>
+<article class="markdown-body" id="en" hidden>
+%EN%
+</article>
+<script>
+  // Les images à deux thèmes : on garde les deux adresses, puis on choisit selon le bouton.
+  for (const pic of document.querySelectorAll('picture')) {
+    const source = pic.querySelector('source');
+    const img = pic.querySelector('img');
+    img.dataset.light = img.getAttribute('src');
+    if (source) {
+      img.dataset.dark = source.getAttribute('srcset');
+      source.remove();
+    }
+    img.addEventListener('error', () => (img.style.opacity = '.25'));
+  }
+  // Liens du bouton de langue : rester dans l'aperçu.
+  for (const a of document.querySelectorAll('article a')) a.addEventListener('click', (e) => (e.preventDefault(), set({ lang: a.closest('article').id === 'la' ? 'en' : 'la' })));
+
+  const state = { lang: 'la', theme: 'dark' };
+  function set(change) {
+    Object.assign(state, change);
+    document.getElementById('la').hidden = state.lang !== 'la';
+    document.getElementById('en').hidden = state.lang !== 'en';
+    document.body.classList.toggle('light', state.theme === 'light');
+    document.getElementById('css').href = `https://cdn.jsdelivr.net/npm/github-markdown-css@5/github-markdown-${state.theme}.css`;
+    for (const img of document.querySelectorAll('article img')) {
+      const src = state.theme === 'dark' && img.dataset.dark ? img.dataset.dark : img.dataset.light;
+      if (img.getAttribute('src') !== src) img.src = src;
+    }
+    for (const b of document.querySelectorAll('[data-lang]')) b.classList.toggle('on', b.dataset.lang === state.lang);
+    for (const b of document.querySelectorAll('[data-theme]')) b.classList.toggle('on', b.dataset.theme === state.theme);
+  }
+  for (const b of document.querySelectorAll('[data-lang]')) b.onclick = () => set({ lang: b.dataset.lang });
+  for (const b of document.querySelectorAll('[data-theme]')) b.onclick = () => set({ theme: b.dataset.theme });
+  const q = new URLSearchParams(location.search);
+  set({ lang: q.get('lang') ?? 'la', theme: q.get('theme') ?? 'dark' });
+</script>
+</body>
+</html>

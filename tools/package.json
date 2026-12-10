@@ -1,0 +1,12 @@
+{
+  "name": "osmivm-profile-tools",
+  "private": true,
+  "type": "module",
+  "description": "Dessins et README du profil GitHub d'Osmivm. Aucune dépendance : Node 24 suffit.",
+  "scripts": {
+    "build": "node build.mjs",
+    "sky": "node sky.mjs ../dist",
+    "gallery": "node sky.mjs ../dist --gallery",
+    "publish": "node publish.mjs"
+  }
+}
